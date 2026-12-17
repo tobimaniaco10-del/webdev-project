@@ -1,0 +1,850 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alpine Rush | David Cintra</title>
+
+    <style>
+        :root {
+            --sage: #9CAF88;
+            --cream: #F7F5EF;
+            --red: #E8412C;
+            --charcoal: #29332B;
+            --dark-sage: #526747;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--cream);
+            color: var(--charcoal);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 6%;
+            gap: 20px;
+        }
+
+        nav a {
+            color: var(--charcoal);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: var(--red);
+        }
+
+        .logo {
+            font-family: Georgia, serif;
+            font-style: italic;
+            font-size: 23px;
+        }
+
+        .game-container {
+            max-width: 650px;
+            margin: 10px auto 30px;
+            padding: 20px;
+            background: var(--charcoal);
+            color: var(--cream);
+            border-radius: 24px;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: Georgia, serif;
+            font-size: 36px;
+            font-weight: normal;
+            margin: 0 0 5px;
+        }
+
+        .subtitle {
+            color: var(--sage);
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin: 0 0 18px;
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat {
+            background: var(--cream);
+            color: var(--charcoal);
+            padding: 10px 4px;
+            border-radius: 12px;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--dark-sage);
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 30px;
+            font-weight: bold;
+            margin-top: 5px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #score {
+            color: #B52F1D;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            max-height: 48vh;
+            object-fit: contain;
+            margin: auto;
+            background: #EDF3F5;
+            border-radius: 14px;
+            touch-action: none;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .direction {
+            background: var(--sage);
+            color: var(--charcoal);
+            font-size: 22px;
+        }
+
+        #start {
+            background: var(--red);
+            color: #171C18;
+        }
+
+        button:hover {
+            filter: brightness(1.1);
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            border: 1px solid var(--sage);
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+
+        #message {
+            font-size: 13px;
+            color: var(--cream);
+            margin-bottom: 0;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 12px;
+            padding: 15px;
+            color: var(--dark-sage);
+        }
+
+        @media (max-width: 680px) {
+            .game-container {
+                margin: 5px 10px 20px;
+                padding: 12px;
+            }
+
+            h1 {
+                font-size: 30px;
+            }
+
+            .stat-value {
+                font-size: 24px;
+            }
+
+            .stat-label {
+                font-size: 10px;
+            }
+
+            button {
+                padding: 12px 20px;
+            }
+
+            nav {
+                padding: 15px;
+            }
+
+            .logo {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a class="logo" href="scratch.html">
+            Life on the Slopes.
+        </a>
+
+        <a href="scratch.html">
+            ← Back to Skiing
+        </a>
+    </nav>
+
+    <main class="game-container">
+
+        <h1>Alpine Rush</h1>
+        <p class="subtitle">THE DOWNHILL CHALLENGE</p>
+
+        <!-- Scoreboard -->
+        <div class="scoreboard">
+
+            <div class="stat">
+                <span class="stat-label">SCORE</span>
+                <span class="stat-value" id="score">0</span>
+            </div>
+
+            <div class="stat">
+                <span class="stat-label">TIME</span>
+                <span class="stat-value" id="time">0s</span>
+            </div>
+
+            <div class="stat">
+                <span class="stat-label">BEST</span>
+                <span class="stat-value" id="best">0</span>
+            </div>
+
+            <div class="stat">
+                <span class="stat-label">LEVEL</span>
+                <span class="stat-value" id="level">1</span>
+            </div>
+
+        </div>
+
+        <!-- Game Area -->
+        <canvas id="slope" width="340" height="420">
+            Your browser does not support this game.
+        </canvas>
+
+        <!-- Controls -->
+        <div class="controls">
+
+            <button class="direction" id="left" aria-label="Steer left">
+                ←
+            </button>
+
+            <button id="start">
+                Start Run
+            </button>
+
+            <button class="direction" id="right" aria-label="Steer right">
+                →
+            </button>
+
+        </div>
+
+        <!-- Permanent Legend -->
+        <div class="legend">
+            <span>⏱ 1 point / second</span>
+            <span>🟡 5 points / coin</span>
+            <span>🌲 Avoid obstacles</span>
+        </div>
+
+        <p id="message">
+            Hold the arrow keys or use the buttons to steer.
+        </p>
+
+    </main>
+
+    <footer>
+        Created by David Cintra with AI assistance.
+    </footer>
+
+    <script>
+
+        const canvas = document.getElementById("slope");
+        const ctx = canvas.getContext("2d");
+
+        const scoreDisplay = document.getElementById("score");
+        const timeDisplay = document.getElementById("time");
+        const bestDisplay = document.getElementById("best");
+        const levelDisplay = document.getElementById("level");
+        const startButton = document.getElementById("start");
+        const message = document.getElementById("message");
+
+        let playerX = 170;
+        let obstacles = [];
+        let score = 0;
+        let best = 0;
+        let level = 1;
+        let elapsed = 0;
+        let bonus = 0;
+        let spawnTimer = 0;
+        let travel = 0;
+        let lastTime = 0;
+        let animationId = 0;
+
+        let running = false;
+        let played = false;
+        let movingLeft = false;
+        let movingRight = false;
+
+        // Load saved personal record.
+        try {
+            best = Number(localStorage.getItem("alpineRushBest")) || 0;
+        } catch (error) {
+            best = 0;
+        }
+
+        bestDisplay.textContent = best;
+
+        // Draw a pine tree.
+        function drawTree(x, y) {
+
+            ctx.fillStyle = "#84664B";
+            ctx.fillRect(x - 3, y + 10, 6, 13);
+
+            for (let i = 0; i < 3; i++) {
+
+                ctx.fillStyle = i === 0
+                    ? "#526747"
+                    : "#40563C";
+
+                ctx.beginPath();
+                ctx.moveTo(x, y - 24 + i * 10);
+                ctx.lineTo(x - 17 + i * 2, y + 3 + i * 10);
+                ctx.lineTo(x + 17 - i * 2, y + 3 + i * 10);
+                ctx.closePath();
+                ctx.fill();
+
+            }
+        }
+
+        // Draw a rock.
+        function drawRock(x, y) {
+
+            ctx.fillStyle = "#7B8790";
+
+            ctx.beginPath();
+            ctx.moveTo(x - 14, y + 8);
+            ctx.lineTo(x - 8, y - 9);
+            ctx.lineTo(x + 6, y - 13);
+            ctx.lineTo(x + 15, y + 8);
+            ctx.closePath();
+            ctx.fill();
+
+        }
+
+        // Draw a collectible gold coin.
+        function drawCoin(x, y) {
+
+            ctx.fillStyle = "#E9B83E";
+            ctx.beginPath();
+            ctx.arc(x, y, 9, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = "#A77B20";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = "#FFF1B1";
+            ctx.fillRect(x - 1, y - 5, 2, 10);
+
+        }
+
+        // Draw the skier.
+        function drawPlayer() {
+
+            ctx.strokeStyle = "#29332B";
+            ctx.lineWidth = 3;
+            ctx.lineCap = "round";
+
+            for (const offset of [-7, 7]) {
+
+                ctx.beginPath();
+                ctx.moveTo(playerX + offset, 62);
+                ctx.lineTo(playerX + offset, 97);
+                ctx.stroke();
+
+            }
+
+            // Jacket
+            ctx.fillStyle = "#E8412C";
+            ctx.beginPath();
+            ctx.roundRect(playerX - 9, 65, 18, 22, 5);
+            ctx.fill();
+
+            // Helmet
+            ctx.fillStyle = "#29332B";
+            ctx.beginPath();
+            ctx.arc(playerX, 59, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Goggles
+            ctx.fillStyle = "#89C7E1";
+            ctx.fillRect(playerX - 7, 58, 14, 4);
+
+        }
+
+        // Draw the entire mountain.
+        function drawGame() {
+
+            ctx.fillStyle = "#EDF3F5";
+            ctx.fillRect(0, 0, 340, 420);
+
+            // Moving snow markings.
+            ctx.fillStyle = "#D1E1E6";
+
+            for (let i = 0; i < 25; i++) {
+
+                const y =
+                    (i * 22 - travel % 550 + 550) % 550 - 40;
+
+                ctx.fillRect(43, y, 2, 18);
+                ctx.fillRect(295, y, 2, 18);
+
+            }
+
+            // Trees along the sides.
+            for (let i = 0; i < 8; i++) {
+
+                const leftY =
+                    (i * 65 - travel % 520 + 520) % 520 - 40;
+
+                const rightY =
+                    (i * 65 + 35 - travel % 520 + 520) % 520 - 40;
+
+                drawTree(15, leftY);
+                drawTree(325, rightY);
+
+            }
+
+            // Obstacles and coins.
+            for (const obstacle of obstacles) {
+
+                if (obstacle.type === "coin") {
+                    drawCoin(obstacle.x, obstacle.y);
+                } else if (obstacle.type === "rock") {
+                    drawRock(obstacle.x, obstacle.y);
+                } else {
+                    drawTree(obstacle.x, obstacle.y);
+                }
+
+            }
+
+            drawPlayer();
+
+            // Starting and game-over screens.
+            if (!running) {
+
+                ctx.fillStyle = "rgba(41, 51, 43, 0.92)";
+                ctx.fillRect(25, 155, 290, 110);
+
+                ctx.fillStyle = "#F7F5EF";
+                ctx.textAlign = "center";
+                ctx.font = "bold 24px Georgia";
+
+                ctx.fillText(
+                    played ? "Run Complete!" : "Ready to ski?",
+                    170,
+                    190
+                );
+
+                ctx.font = "14px Arial";
+
+                ctx.fillText(
+                    played
+                        ? "Final score: " + score
+                        : "Every second earns a point.",
+                    170,
+                    218
+                );
+
+                ctx.fillText(
+                    played
+                        ? "Can you beat your record?"
+                        : "Avoid trees and rocks.",
+                    170,
+                    241
+                );
+
+            }
+        }
+
+        // Update scoreboard.
+        function updateScoreboard() {
+
+            scoreDisplay.textContent = score;
+            timeDisplay.textContent = Math.floor(elapsed) + "s";
+            bestDisplay.textContent = best;
+            levelDisplay.textContent = level;
+
+        }
+
+        // Save the high score.
+        function saveBest() {
+
+            if (score > best) {
+
+                best = score;
+
+                try {
+                    localStorage.setItem(
+                        "alpineRushBest",
+                        String(best)
+                    );
+                } catch (error) {
+                    // The game still works without browser storage.
+                }
+
+            }
+        }
+
+        // Generate random obstacles.
+        function spawnObstacle() {
+
+            const random = Math.random();
+
+            let type;
+
+            if (random < 0.25) {
+                type = "coin";
+            } else if (random < 0.50) {
+                type = "rock";
+            } else {
+                type = "tree";
+            }
+
+            obstacles.push({
+                x: 55 + Math.random() * 230,
+                y: 450,
+                type: type
+            });
+
+        }
+
+        // End the current run.
+        function endGame() {
+
+            running = false;
+            movingLeft = false;
+            movingRight = false;
+
+            saveBest();
+            updateScoreboard();
+
+            startButton.textContent = "Play Again";
+
+            message.textContent =
+                "Run complete! Try to beat your personal record.";
+
+            drawGame();
+
+        }
+
+        // Main game loop.
+        function update(currentTime) {
+
+            if (!running) return;
+
+            const deltaTime = Math.min(
+                (currentTime - lastTime) / 1000,
+                0.05
+            );
+
+            lastTime = currentTime;
+
+            elapsed += deltaTime;
+
+            // One point for every second survived.
+            score = Math.floor(elapsed) + bonus;
+
+            // Increase difficulty every ten seconds.
+            level = 1 + Math.floor(elapsed / 10);
+
+            const speed = Math.min(
+                620,
+                270 + (level - 1) * 42
+            );
+
+            travel += speed * deltaTime;
+
+            // Smooth left and right movement.
+            const direction =
+                (movingRight ? 1 : 0) -
+                (movingLeft ? 1 : 0);
+
+            playerX += direction * 310 * deltaTime;
+
+            playerX = Math.max(
+                48,
+                Math.min(292, playerX)
+            );
+
+            // Increase obstacle frequency over time.
+            spawnTimer += deltaTime;
+
+            const spawnInterval = Math.max(
+                0.24,
+                0.78 - (level - 1) * 0.07
+            );
+
+            if (spawnTimer >= spawnInterval) {
+
+                spawnTimer = 0;
+                spawnObstacle();
+
+            }
+
+            // Move obstacles toward the skier.
+            for (const obstacle of obstacles) {
+
+                obstacle.y -= speed * deltaTime;
+
+                const distanceX =
+                    Math.abs(obstacle.x - playerX);
+
+                const distanceY =
+                    Math.abs(obstacle.y - 78);
+
+                // Coin collection.
+                if (
+                    obstacle.type === "coin" &&
+                    distanceX < 18 &&
+                    distanceY < 19
+                ) {
+
+                    bonus += 5;
+                    score = Math.floor(elapsed) + bonus;
+
+                    obstacle.y = -100;
+
+                }
+
+                // Collision detection.
+                else if (
+                    obstacle.type !== "coin" &&
+                    distanceX < 21 &&
+                    distanceY < 19
+                ) {
+
+                    endGame();
+                    return;
+
+                }
+
+            }
+
+            // Remove objects that leave the screen.
+            obstacles = obstacles.filter(
+                obstacle => obstacle.y > -40
+            );
+
+            saveBest();
+            updateScoreboard();
+            drawGame();
+
+            animationId = requestAnimationFrame(update);
+
+        }
+
+        // Start or restart the game.
+        function startGame() {
+
+            cancelAnimationFrame(animationId);
+
+            playerX = 170;
+            obstacles = [];
+            score = 0;
+            elapsed = 0;
+            bonus = 0;
+            spawnTimer = 0;
+            travel = 0;
+            level = 1;
+
+            movingLeft = false;
+            movingRight = false;
+
+            running = true;
+            played = true;
+
+            lastTime = performance.now();
+
+            startButton.textContent = "Restart";
+
+            message.textContent =
+                "Keep skiing! +1 point per second, +5 per coin.";
+
+            updateScoreboard();
+
+            animationId = requestAnimationFrame(update);
+
+        }
+
+        // Keyboard controls.
+        document.addEventListener("keydown", function(event) {
+
+            if (!running) return;
+
+            const key = event.key.toLowerCase();
+
+            if (["arrowleft", "arrowright", "a", "d"].includes(key)) {
+                event.preventDefault();
+            }
+
+            if (key === "arrowleft" || key === "a") {
+                movingLeft = true;
+            }
+
+            if (key === "arrowright" || key === "d") {
+                movingRight = true;
+            }
+
+        });
+
+        document.addEventListener("keyup", function(event) {
+
+            const key = event.key.toLowerCase();
+
+            if (key === "arrowleft" || key === "a") {
+                movingLeft = false;
+            }
+
+            if (key === "arrowright" || key === "d") {
+                movingRight = false;
+            }
+
+        });
+
+        window.addEventListener("blur", function() {
+
+            movingLeft = false;
+            movingRight = false;
+
+        });
+
+        // Mobile and on-screen button controls.
+        function setupButton(id, direction) {
+
+            const button = document.getElementById(id);
+
+            button.addEventListener("pointerdown", function(event) {
+
+                event.preventDefault();
+                button.setPointerCapture(event.pointerId);
+
+                if (direction === "left") {
+                    movingLeft = true;
+                } else {
+                    movingRight = true;
+                }
+
+            });
+
+            function release() {
+
+                if (direction === "left") {
+                    movingLeft = false;
+                } else {
+                    movingRight = false;
+                }
+
+            }
+
+            button.addEventListener("pointerup", release);
+            button.addEventListener("pointercancel", release);
+            button.addEventListener("lostpointercapture", release);
+
+        }
+
+        setupButton("left", "left");
+        setupButton("right", "right");
+
+        // Allow steering by touching or dragging the game.
+        function steerWithPointer(event) {
+
+            if (!running) return;
+
+            const rect = canvas.getBoundingClientRect();
+
+            const scale = Math.min(
+                rect.width / canvas.width,
+                rect.height / canvas.height
+            );
+
+            const offsetX =
+                (rect.width - canvas.width * scale) / 2;
+
+            playerX =
+                (event.clientX - rect.left - offsetX) / scale;
+
+            playerX = Math.max(
+                48,
+                Math.min(292, playerX)
+            );
+
+        }
+
+        canvas.addEventListener("pointerdown", function(event) {
+
+            canvas.setPointerCapture(event.pointerId);
+            steerWithPointer(event);
+
+        });
+
+        canvas.addEventListener("pointermove", function(event) {
+
+            if (event.buttons) {
+                steerWithPointer(event);
+            }
+
+        });
+
+        startButton.addEventListener("click", startGame);
+
+        // Display the initial game screen.
+        updateScoreboard();
+        drawGame();
+
+    </script>
+
+</body>
+</html>
